@@ -10,6 +10,13 @@ export default async function DashboardPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: session?.user?.id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      role: true,
+    },
   });
 
   const userRole = user?.role || "traveler";

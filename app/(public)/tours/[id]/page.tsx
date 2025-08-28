@@ -28,10 +28,9 @@ export default async function TourDetailsPage({
   if (!tour) {
     notFound();
   }
-  const isSubscribed = await checkSubscription(
-    tour.id,
-    session?.user?.id as string
-  );
+  const isSubscribed = session?.user
+    ? await checkSubscription(tour.id)
+    : false;
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
@@ -48,15 +47,9 @@ export default async function TourDetailsPage({
               action={async () => {
                 "use server";
                 if (isSubscribed) {
-                  await removeSubscription(
-                    tour.id,
-                    session?.user?.id as string
-                  );
+                  await removeSubscription(tour.id);
                 } else {
-                  await createNewSubscription(
-                    tour.id,
-                    session?.user?.id as string
-                  );
+                  await createNewSubscription(tour.id);
                 }
               }}
             >

@@ -1,10 +1,11 @@
-// Add the server action
+"use server";
+
 import { auth } from "@/auth";
 import { Knock } from "@knocklabs/node";
 import { revalidatePath } from "next/cache";
 const knock = new Knock(process.env.KNOCK_SECRET_API_KEY!);
 
-export async function createNewSubscription(tourId: string, userId: string) {
+export async function createNewSubscription(tourId: string) {
   "use server";
 
   const session = await auth();
@@ -12,19 +13,16 @@ export async function createNewSubscription(tourId: string, userId: string) {
     throw new Error("Must be logged in");
   }
 
-  // Create a subscription in Knock for the user to the tour
+  // Create a subscription in Knock for the currently logged-in user to the tour
   await knock.objects.addSubscriptions("tours", tourId, {
-    recipients: [userId],
+    recipients: [session.user.id],
     properties: {}, // Optional custom properties
   });
 
   revalidatePath(`/tours/${tourId}`);
 }
 
-export async function checkSubscription(
-  tourId: string,
-  userId: string
-): Promise<boolean> {
+export async function checkSubscription(tourId: string): Promise<boolean> {
   "use server";
 
   const session = await auth();
@@ -32,14 +30,15 @@ export async function checkSubscription(
     return false;
   }
 
-  const subscriptions = await knock.users.getSubscriptions(userId, {
+  // Check subscription for the currently logged-in user
+  const subscriptions = await knock.users.getSubscriptions(session.user.id, {
     objects: [{ collection: "tours", id: tourId }],
   });
 
   return subscriptions.entries.length > 0;
 }
 
-export async function removeSubscription(tourId: string, userId: string) {
+export async function removeSubscription(tourId: string) {
   "use server";
 
   const session = await auth();
@@ -47,9 +46,9 @@ export async function removeSubscription(tourId: string, userId: string) {
     throw new Error("Must be logged in");
   }
 
-  // Remove the subscription in Knock for the user from the tour
+  // Remove the subscription in Knock for the currently logged-in user from the tour
   await knock.objects.deleteSubscriptions("tours", tourId, {
-    recipients: [userId],
+    recipients: [session.user.id],
   });
 
   revalidatePath(`/tours/${tourId}`);

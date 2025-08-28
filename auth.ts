@@ -10,7 +10,7 @@ export const {
   signIn,
   signOut,
 } = NextAuth({
-  debug: true,
+  debug: process.env.NODE_ENV === "development",
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
   pages: {

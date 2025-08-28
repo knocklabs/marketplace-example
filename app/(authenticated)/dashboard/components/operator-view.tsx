@@ -1,10 +1,16 @@
-import { PrismaClient, User } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { User } from "@prisma/client";
 import OperatorViewModals from "./operator-view-modals";
 
-const prisma = new PrismaClient();
-
 type OperatorViewProps = {
-  user: User | null;
+  user:
+    | (User & {
+        name: string | null;
+        email: string | null;
+        image: string | null;
+        role: string;
+      })
+    | null;
 };
 
 export default async function OperatorView({ user }: OperatorViewProps) {

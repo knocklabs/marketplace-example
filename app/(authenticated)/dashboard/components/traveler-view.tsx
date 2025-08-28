@@ -1,9 +1,15 @@
-import { PrismaClient, User } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
+import { User } from "@prisma/client";
 
 type TravelerViewProps = {
-  user: User | null;
+  user:
+    | (User & {
+        name: string | null;
+        email: string | null;
+        image: string | null;
+        role: string;
+      })
+    | null;
 };
 
 export default async function TravelerView({ user }: TravelerViewProps) {
@@ -14,7 +20,13 @@ export default async function TravelerView({ user }: TravelerViewProps) {
         include: {
           tour: {
             include: {
-              operator: true,
+              operator: {
+                select: {
+                  id: true,
+                  name: true,
+                  image: true,
+                },
+              },
             },
           },
         },
